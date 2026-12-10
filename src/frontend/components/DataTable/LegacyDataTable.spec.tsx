@@ -1,17 +1,27 @@
 // @vitest-environment jsdom
-import { render } from "@testing-library/react";
+import { render, fireEvent, waitFor } from "@testing-library/react";
 import { describe, test, expect, vi } from "vitest";
+
+const { addDataSnapshotMock, openAppWindowMock, addToastMock } = vi.hoisted(() => ({
+  addDataSnapshotMock: vi.fn(),
+  openAppWindowMock: vi.fn(),
+  addToastMock: vi.fn(),
+}));
+
+vi.mock("src/frontend/hooks/useToaster", () => ({
+  default: () => ({ add: addToastMock }),
+}));
 
 vi.mock("src/frontend/hooks/useSetting", () => ({
   useLayoutModeSetting: () => "compact",
 }));
 
 vi.mock("src/frontend/hooks/useDataSnapshot", () => ({
-  useAddDataSnapshot: () => ({ mutateAsync: vi.fn() }),
+  useAddDataSnapshot: () => ({ mutateAsync: addDataSnapshotMock }),
 }));
 
 vi.mock("src/frontend/platform", () => ({
-  platform: { openAppWindow: vi.fn(), isDesktop: false },
+  platform: { openAppWindow: openAppWindowMock, isDesktop: false },
 }));
 
 vi.mock("src/frontend/components/DataTable/DataTableColumnSettings", () => ({
@@ -21,6 +31,41 @@ vi.mock("src/frontend/components/DataTable/DataTableColumnSettings", () => ({
 import LegacyDataTable from "src/frontend/components/DataTable/LegacyDataTable";
 
 describe("LegacyDataTable", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  test("opens a snapshot with the supplied rows and description", async () => {
+    addDataSnapshotMock.mockResolvedValueOnce({ id: "snapshot-acme" });
+    const data = [{ name: "Acme" }];
+    const { container } = render(
+      <LegacyDataTable columns={[{ header: "Name", accessorKey: "name" }]} data={data} {...{ description: "Acme results" }} />,
+    );
+    fireEvent.click(container.querySelector("[aria-label='Make table bigger']")!);
+    await waitFor(() => expect(openAppWindowMock).toHaveBeenCalledWith("/data_snapshot/snapshot-acme"));
+    expect(addDataSnapshotMock).toHaveBeenCalledWith({ values: data, description: "Acme results" });
+    expect(addToastMock).not.toHaveBeenCalled();
+  });
+
+  test("notifies the user and opens no window when snapshot creation fails", async () => {
+    const error = new Error("Snapshot unavailable");
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    addDataSnapshotMock.mockRejectedValueOnce(error);
+    const { container } = render(<LegacyDataTable columns={[]} data={[]} />);
+    fireEvent.click(container.querySelector("[aria-label='Make table bigger']")!);
+    await waitFor(() => expect(addToastMock).toHaveBeenCalledWith({ message: "Failed to open data in another window. Please try again." }));
+    expect(openAppWindowMock).not.toHaveBeenCalled();
+    expect(log).toHaveBeenCalledWith("LegacyDataTable.tsx:onShowExpandedData", error);
+    log.mockRestore();
+  });
+
+  test("notifies the user and opens no window when the snapshot has no id", async () => {
+    addDataSnapshotMock.mockResolvedValueOnce(undefined);
+    const { container } = render(<LegacyDataTable columns={[]} data={[]} />);
+    fireEvent.click(container.querySelector("[aria-label='Make table bigger']")!);
+    await waitFor(() => expect(addToastMock).toHaveBeenCalledWith({ message: "Failed to open data in another window. Please try again." }));
+    expect(openAppWindowMock).not.toHaveBeenCalled();
+  });
   test("renders basic columns and rows", () => {
     const columns = [
       { header: "Name", accessorKey: "name" },

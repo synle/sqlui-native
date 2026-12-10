@@ -29,7 +29,7 @@ type SimpleColumnFilterProps = {
 
 /**
  * An autocomplete filter input for a single table column.
- * Suggests up to 100 unique faceted values from the column data.
+ * Suggests sorted, deduplicated strings from the first 100 non-empty faceted values.
  * @param column - The table column to filter.
  * @returns An autocomplete text field for column filtering.
  */
@@ -40,13 +40,14 @@ export function SimpleColumnFilter({ column }: SimpleColumnFilterProps) {
   const options = useMemo(() => {
     const seen = new Set<string>();
     let count = 0;
-    facetedValues.forEach((_count, val) => {
-      if (count >= 100) return;
+    // Preserve the eligible-value cap before string deduplication.
+    for (const val of facetedValues.keys()) {
+      if (count >= 100) break;
       if (val != null && val !== "") {
         seen.add(String(val));
         count++;
       }
-    });
+    }
     return Array.from(seen).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
   }, [facetedValues]);
 

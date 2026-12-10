@@ -273,6 +273,7 @@ export function getCachedSchema(connectionId: string, databaseId: string): Cache
 
 /**
  * Clears all cached database, table, and column data for a given connection.
+ * Batches table and column removals into one synchronous write per changed store.
  * @param connectionId - The connection ID whose cached data should be removed.
  */
 export function clearCachedColumns(connectionId: string) {
@@ -285,10 +286,9 @@ export function clearCachedColumns(connectionId: string) {
 
   try {
     const allTableEntries = tableCacheStorage.list();
-    for (const entry of allTableEntries) {
-      if (entry.id.includes(connectionId)) {
-        tableCacheStorage.delete(entry.id);
-      }
+    const retained = allTableEntries.filter((entry) => !entry.id.includes(connectionId));
+    if (retained.length !== allTableEntries.length) {
+      tableCacheStorage.set(retained);
     }
   } catch (_err) {
     // best-effort table cache clear
@@ -297,10 +297,9 @@ export function clearCachedColumns(connectionId: string) {
   try {
     const allEntries = columnCacheStorage.list();
     const prefix = `${connectionId}:`;
-    for (const entry of allEntries) {
-      if (entry.id.startsWith(prefix)) {
-        columnCacheStorage.delete(entry.id);
-      }
+    const retained = allEntries.filter((entry) => !entry.id.startsWith(prefix));
+    if (retained.length !== allEntries.length) {
+      columnCacheStorage.set(retained);
     }
   } catch (_err) {
     // best-effort column cache clear
@@ -309,6 +308,7 @@ export function clearCachedColumns(connectionId: string) {
 
 /**
  * Clears cached table and column data for a specific database within a connection.
+ * Batches column removals into one synchronous write when matching entries exist.
  * @param connectionId - The connection ID.
  * @param databaseId - The database name whose cached tables and columns should be removed.
  */
@@ -323,10 +323,9 @@ export function clearCachedDatabase(connectionId: string, databaseId: string) {
   try {
     const allEntries = columnCacheStorage.list();
     const prefix = `${connectionId}:${databaseId}:`;
-    for (const entry of allEntries) {
-      if (entry.id.startsWith(prefix)) {
-        columnCacheStorage.delete(entry.id);
-      }
+    const retained = allEntries.filter((entry) => !entry.id.startsWith(prefix));
+    if (retained.length !== allEntries.length) {
+      columnCacheStorage.set(retained);
     }
   } catch (_err) {
     // best-effort column cache clear

@@ -56,9 +56,7 @@ export default function ModernDataTable(props: DataTableProps): React.JSX.Elemen
   const isCompact = useLayoutModeSetting() === "compact";
   const cellHeight = isCompact ? tableCellHeightCompact : tableCellHeight;
   const headerHeight = isCompact ? tableCellHeaderHeightCompact : tableCellHeaderHeight;
-  //@ts-ignore
   const fullScreen = props.fullScreen === true;
-  //@ts-ignore
   const description = props.description || `Data Snapshot - ${new Date()}`;
   const { mutateAsync: addDataSnapshot } = useAddDataSnapshot();
   const { add: addToast } = useToaster();

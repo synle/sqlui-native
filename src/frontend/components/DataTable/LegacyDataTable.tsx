@@ -35,6 +35,7 @@ import { GlobalFilter, SimpleColumnFilter } from "src/frontend/components/DataTa
 import DropdownMenu from "src/frontend/components/DropdownMenu";
 import { useAddDataSnapshot } from "src/frontend/hooks/useDataSnapshot";
 import { platform } from "src/frontend/platform";
+import useToaster from "src/frontend/hooks/useToaster";
 
 /**
  * A non-virtualized data table using TanStack React Table.
@@ -76,9 +77,9 @@ export default function LegacyDataTable(props: DataTableProps): React.JSX.Elemen
 
     setColumns(newColumns);
   }, [props.columns]);
-  //@ts-ignore
   const description = props.description || `Data Snapshot - ${new Date()}`;
   const { mutateAsync: addDataSnapshot } = useAddDataSnapshot();
+  const { add: addToast } = useToaster();
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
   const [columnOrder, setColumnOrder] = useState<ColumnOrderState>([]);
   const [openContextMenuRowIdx, setOpenContextMenuRowIdx] = useState(-1);
@@ -139,6 +140,7 @@ export default function LegacyDataTable(props: DataTableProps): React.JSX.Elemen
     onClick: () => rowContextOption.onClick && rowContextOption.onClick(data[openContextMenuRowIdx]),
   }));
 
+  /** Saves the current rows and opens their snapshot, notifying the user on failure. */
   const onShowExpandedData = async () => {
     try {
       const dataSnapshot = await addDataSnapshot({
@@ -148,8 +150,13 @@ export default function LegacyDataTable(props: DataTableProps): React.JSX.Elemen
 
       if (dataSnapshot?.id) {
         platform.openAppWindow(`/data_snapshot/${dataSnapshot.id}`);
+      } else {
+        await addToast({ message: "Failed to open data in another window. Please try again." });
       }
-    } catch (_err) {}
+    } catch (err) {
+      console.error("LegacyDataTable.tsx:onShowExpandedData", err);
+      await addToast({ message: "Failed to open data in another window. Please try again." });
+    }
   };
   return (
     <div className={isCompact ? "DataTable--compact" : ""}>

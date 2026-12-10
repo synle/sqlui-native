@@ -20,15 +20,14 @@ export type DataTableProps = {
   searchInputId?: string;
   /** Whether per-column filtering is enabled. */
   enableColumnFilter?: boolean;
-};
-
-/** Props for DataTableWithJSONList, which auto-generates columns from JSON data. */
-export type DataTableWithJSONListProps = Omit<DataTableProps, "columns"> & {
-  /** Whether the table should render in full-screen mode. */
+  /** Whether the virtualized renderer should fill the available window height. */
   fullScreen?: boolean;
   /** Description used for data snapshot labeling. */
   description?: string;
 };
+
+/** Props for DataTableWithJSONList, which auto-generates columns from JSON data. */
+export type DataTableWithJSONListProps = Omit<DataTableProps, "columns">;
 
 /** Available page size options for table pagination. */
 export const ALL_PAGE_SIZE_OPTIONS: any[] = [
