@@ -68,6 +68,7 @@ jobs:
             artifact_name: Linux (ARM64)
 
     runs-on: ${{ matrix.platform }}
+    timeout-minutes: ${{ startsWith(matrix.platform, 'macos') && 30 || 360 }}
 
     env:
       # download-node.js bundles the sidecar Node runtime into the app. Without this it
