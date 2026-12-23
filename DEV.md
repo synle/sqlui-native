@@ -251,6 +251,31 @@ Tauri 3.0.0-alpha.5 is excluded. It is prerelease and requires a coordinated fro
 
 `cargo audit` was unavailable because `cargo-audit` is not installed. RustSec status remains unverified locally.
 
+### Dependency update: 2026-12-23
+
+| Package             | Version                | Upstream notes                                                                                                                                                                                                                           |
+| ------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@hono/node-server` | `2.1.5` to `2.1.13`    | Fixes request-path and static-serving security issues. [Release notes](https://github.com/honojs/node-server/releases/tag/v2.1.13).                                                                                                      |
+| `dompurify`         | `3.4.17` to `3.5.2`    | Fixes template-sanitization bypasses and other sanitization edge cases. [Release notes](https://github.com/cure53/DOMPurify/releases/tag/3.5.2).                                                                                         |
+| `fast-xml-parser`   | `5.11.2` to `5.12.1`   | Fixes parser denial-of-service advisories [GHSA-474x-hrwr-fgx4](https://github.com/advisories/GHSA-474x-hrwr-fgx4) and [GHSA-7cfw-w2rf-f3jc](https://github.com/advisories/GHSA-7cfw-w2rf-f3jc).                                         |
+| `hono`              | `4.13.14` to `4.13.28` | Fixes response-stream, header-parsing, and JSX escaping security issues. [Release notes](https://github.com/honojs/hono/releases/tag/v4.13.28).                                                                                          |
+| `mysql2`            | `3.24.6` to `3.27.0`   | Fixes SQL injection under `NO_BACKSLASH_ESCAPES`. [Release notes](https://github.com/sidorares/node-mysql2/releases/tag/v3.27.0).                                                                                                        |
+| `react-router`      | `7.18.4` to `7.18.8`   | Fixes SSR route-manifest denial of service and prototype pollution advisories. [GHSA-2rq8-3rm6-2w8f](https://github.com/advisories/GHSA-2rq8-3rm6-2w8f), [GHSA-qhgm-jj2j-75wj](https://github.com/advisories/GHSA-qhgm-jj2j-75wj).       |
+| `vite`              | `8.3.5` to `8.4.5`     | Fixes the audit finding and includes build fixes. The removed `optimizeDeps.rollupOptions` and renamed CSS source-map option have no references in this repository. [Release notes](https://github.com/vitejs/vite/releases/tag/v8.4.5). |
+| `@types/react`      | `19.3.0` to `19.3.4`   | Typing-only patch update.                                                                                                                                                                                                                |
+| `serde`             | `1.0.229` to `1.0.230` | The previous exact version was yanked; this patch restores Cargo resolution.                                                                                                                                                             |
+| `serde_json`        | `1.0.154` to `1.0.157` | Patch-series update; no source migration was identified.                                                                                                                                                                                 |
+
+`npm audit fix --ignore-scripts` also refreshed transitive dependencies, including major-version changes. It updated `cross-spawn` to `7.1.2`, `ws` to `8.23.4`, and `websocket-driver` from `0.7.5` to `0.8.3`. It also moved `@azure/identity` from `4.13.2` to `4.14.1` and its `@azure/msal-node` dependency from `5.6.0` to `7.2.5`. MSAL 7 removes `responseMode` from `acquireTokenInteractive`; repository source does not import MSAL or Azure Identity, and the MSSQL adapter configures default username/password authentication. No application migration was needed.
+
+The final audit still reports 11 findings: 7 moderate, 3 high, and 1 critical. The critical MongoDB driver advisory requires a major upgrade. The remaining Azure Cosmos, `tedious`, and `jsdom` fixes also require major upgrades. Other audit suggestions require forced dependency changes, including a `js-beautify` major downgrade. These candidates remain deferred to avoid unreviewed migrations.
+
+The clean install reported this `glob@13.0.7` deprecation: `Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me`. The audit's suggested fix requires a forced `js-beautify` downgrade. No peer-dependency conflicts appeared. Dependency lifecycle scripts were not run.
+
+Validation used Node `24.24.0`. `npm ci --ignore-scripts`, `npm ls --depth=0`, the local lint/typecheck/unit-test/format chain, and `cargo test --manifest-path src-tauri/Cargo.toml --lib` passed. The unit suite passed 195 files and 2,491 tests; the Rust library passed 6 tests. The build emitted chunk-size, ineffective-dynamic-import, and direct-`eval` warnings; their baseline status is unverified. E2E and application smoke tests were not run because repository policy reserves E2E for CI and manual testing was not requested.
+
+Rollback restores the package manifests and lockfiles. No database migration or application-data change occurred.
+
 ## Debugging
 
 `.vscode/launch.json` provides server, Chrome webapp, Tauri, unit-test, current-file, and integration-test configurations.
