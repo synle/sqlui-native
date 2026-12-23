@@ -86,16 +86,12 @@ log("Extracting Node.js binary...");
 
 try {
   if (ext === "zip") {
-    // `unzip` is not guaranteed on Windows runner images; fall back to PowerShell,
-    // which ships with every supported Windows version including arm64.
+    // `unzip` is not guaranteed on Windows runners; their tar supports ZIP archives.
     try {
       execSync(`unzip -o "${archivePath}" "${binaryPath}" -d "${tmpDir}"`, { stdio: "inherit" });
     } catch (_err) {
-      log("unzip unavailable, falling back to PowerShell Expand-Archive...");
-      execSync(
-        `powershell -NoProfile -NonInteractive -Command "Expand-Archive -Path '${archivePath}' -DestinationPath '${tmpDir}' -Force"`,
-        { stdio: "inherit" },
-      );
+      log("unzip unavailable, falling back to tar...");
+      execSync(`tar -xf "${archivePath}" -C "${tmpDir}" "${binaryPath}"`, { stdio: "inherit" });
     }
   } else {
     execSync(`tar -xzf "${archivePath}" -C "${tmpDir}" "${binaryPath}"`, { stdio: "inherit" });

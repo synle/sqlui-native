@@ -103,6 +103,15 @@ describe("Tauri packaging safeguards", () => {
     });
   });
 
+  describe("download-node.js", () => {
+    const downloadNode = readFile("scripts/download-node.js");
+
+    test("should extract Windows Node ZIP archives with tar when unzip is unavailable", () => {
+      expect(downloadNode).toContain('execSync(`tar -xf "${archivePath}" -C "${tmpDir}" "${binaryPath}"`');
+      expect(downloadNode).not.toContain("Expand-Archive");
+    });
+  });
+
   describe("package.json scripts", () => {
     const pkg = JSON.parse(readFile("package.json"));
 
