@@ -30,7 +30,7 @@ The summary is informational only. Do not create or edit a changeset, changelog 
 1. Verify `main` is clean, validated, and synchronized with `origin/main`.
 2. Check that no official release workflow is already in progress. If one is running, report its URL and stop; do not trigger a duplicate.
 3. Push committed changes to `main` after `git pull --rebase`.
-4. Trigger `release-official.yml` with no `message` input.
+4. Run `bash scripts/ci-release-official.sh` with no arguments. This repository script dispatches `release-official.yml`; do not dispatch the workflow directly.
 5. Report the official version, summarized changes, workflow URL, and final result.
 
 ## Beta or test release
@@ -40,5 +40,6 @@ Only enter this path after an explicit beta/test marker.
 1. Resolve the requested SHA, defaulting to current `HEAD` only when no SHA was supplied.
 2. Check that no beta release workflow is already in progress. If one is running, report its URL and stop.
 3. Ensure the release commit exists on the remote.
-4. Trigger `release-beta.yml`, supplying `sha` only when needed and no custom notes input.
-5. Report the SHA, expected beta tag, summarized changes since the last official release, workflow URL, and final result.
+4. For the default SHA, run `bash scripts/ci-release-beta.sh` with no arguments. This repository script dispatches `release-beta.yml` without inputs; do not dispatch the workflow directly.
+5. If a specific SHA is required, the current script cannot forward it. Use `gh workflow run release-beta.yml -f sha=<sha>` only for that case, with no custom notes input.
+6. Report the SHA, expected beta tag, summarized changes since the last official release, workflow URL, and final result.
