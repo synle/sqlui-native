@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rerun failed jobs from the latest Main - Build run on the default branch.
+# Rerun failed or cancelled jobs from the latest Main - Build run on the default branch.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -24,19 +24,19 @@ fi
 IFS=$'\t' read -r run_id run_url <<<"$run_metadata"
 printf 'Checking latest run: %s\n' "$run_url"
 
-failed_jobs=$(gh run view "$run_id" \
+jobs_to_rerun=$(gh run view "$run_id" \
 	--repo "$repo" \
 	--json jobs \
-	--jq '.jobs[] | select(.conclusion == "failure") | [.databaseId, .name] | @tsv')
+	--jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled") | [.databaseId, .name, .conclusion] | @tsv')
 
-if [[ -z "$failed_jobs" ]]; then
-	printf 'No failed jobs found in run %s.\n' "$run_id"
+if [[ -z "$jobs_to_rerun" ]]; then
+	printf 'No failed or cancelled jobs found in run %s.\n' "$run_id"
 	exit 0
 fi
 
 printf 'GitHub CLI may also rerun dependencies of selected jobs.\n'
-while IFS=$'\t' read -r job_id job_name; do
+while IFS=$'\t' read -r job_id job_name conclusion; do
 	[[ -n "$job_id" ]] || continue
-	printf 'Rerunning failed job "%s" (ID %s).\n' "$job_name" "$job_id"
+	printf 'Rerunning %s job "%s" (ID %s).\n' "$conclusion" "$job_name" "$job_id"
 	gh run rerun "$run_id" --repo "$repo" --job "$job_id"
-done <<<"$failed_jobs"
+done <<<"$jobs_to_rerun"

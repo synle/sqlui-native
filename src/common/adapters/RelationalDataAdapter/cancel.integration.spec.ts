@@ -8,7 +8,11 @@ import { classifyError } from "src/common/utils/errorUtils";
 
 const CASES = [
   { name: "postgres", connection: "postgres://postgres:password123!@127.0.0.1:5432", sleepSql: "SELECT pg_sleep(30)" },
-  { name: "mysql", connection: "mysql://root:password123!@127.0.0.1:3306", sleepSql: "SELECT SLEEP(30)" },
+  {
+    name: "mysql",
+    connection: "mysql://root:password123!@127.0.0.1:3306?allowPublicKeyRetrieval=true",
+    sleepSql: "SELECT SLEEP(30)",
+  },
 ];
 
 /** How long to let the query start before cancelling. */

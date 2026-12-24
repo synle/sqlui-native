@@ -1,7 +1,7 @@
 import createRelationalDataAdapter from "src/common/adapters/RelationalDataAdapter/index";
 import IDataAdapter from "src/common/adapters/IDataAdapter";
 
-const CONNECTION = "mysql://root:password123!@127.0.0.1:3306";
+const CONNECTION = "mysql://root:password123!@127.0.0.1:3306?allowPublicKeyRetrieval=true";
 
 describe("mysql integration", () => {
   let adapter: IDataAdapter;
